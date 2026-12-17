@@ -22,10 +22,37 @@ export function kindOf(file) {
   return 'other';
 }
 
+// Render page 1 to a small JPEG so the library shows real paper thumbnails.
+async function renderThumb(pdf) {
+  try {
+    const page = await pdf.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: 360 / base.width });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+    return canvas.toDataURL('image/jpeg', 0.72);
+  } catch (err) {
+    console.warn('Thumbnail failed', err);
+    return null;
+  }
+}
+
+export async function pdfThumbnail(blob) {
+  const pdfjsLib = await loadPdfjs();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+  return renderThumb(pdf);
+}
+
 async function pdfText(file) {
   const pdfjsLib = await loadPdfjs();
   const data = new Uint8Array(await file.arrayBuffer());
   const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const thumb = await renderThumb(pdf);
   const pages = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
@@ -50,7 +77,7 @@ async function pdfText(file) {
     if (line) out.push(line);
     pages.push(out.join('\n'));
   }
-  return { text: pages.join('\n\n').replace(/[ \t]+/g, ' ').trim(), pages: pdf.numPages };
+  return { text: pages.join('\n\n').replace(/[ \t]+/g, ' ').trim(), pages: pdf.numPages, thumb };
 }
 
 async function docxText(file) {
