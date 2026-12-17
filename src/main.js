@@ -228,6 +228,7 @@ function renderSidebar(r) {
       <input name="name" placeholder="+ New class (e.g. BIO 101)" maxlength="60" autocomplete="off" />
     </form>
     <div class="sidebar-foot">
+      <button class="link-btn" data-action="guide">? Getting started</button>
       <button class="link-btn" data-action="settings">⚙ Settings &amp; backup</button>
       <span class="ai-pill ${hasAI() ? 'on' : ''}">${hasAI() ? 'Claude on' : 'Offline mode'}</span>
     </div>`;
@@ -264,7 +265,8 @@ function renderFiles(r) {
         <h2>Drag your assignments here</h2>
         <p>PDFs, Word docs, text files and images. They're stored privately in this browser.</p>
         <span class="btn">Or choose files</span>
-      </label>`;
+      </label>
+      <p class="muted small" style="text-align:center"><button class="link-btn" data-action="guide">New here? See how StashIt works</button></p>`;
   }
   return `
     <div class="toolbar">
@@ -549,6 +551,25 @@ function closeModal() {
   $('#modal-root').innerHTML = '';
 }
 
+function openGuide() {
+  openModal(`
+    <header class="modal-head"><h2>Getting started</h2><button class="icon-btn" data-action="close-generic">✕</button></header>
+    <div class="modal-body">
+      <p class="muted small">StashIt keeps your graded assignments in one place so you can review them before tests. Everything stays in your browser.</p>
+      <ol class="steps">
+        <li><strong>Create a class.</strong> Type a name like <em>BIO 101</em> in “+ New class” in the sidebar.</li>
+        <li><strong>Add your files.</strong> Drag PDFs, Word docs, text files or images onto the page or onto a class in the sidebar, or click “Or choose files”. Drag a file card onto another class to move it.</li>
+        <li><strong>Read the summary.</strong> Click a file to see its summary, key terms and your own notes.</li>
+        <li><strong>Practice.</strong> Open a class’s Tests tab, click “New practice test”, and pick the files, number of questions, difficulty and question types. Your scores are saved.</li>
+        <li><strong>Review.</strong> The Review tab puts all summaries and notes for a class on one printable page.</li>
+        <li><strong>Optional: turn on Claude.</strong> Add your own Anthropic API key in Settings for richer summaries and tests. Without a key, StashIt works offline.</li>
+      </ol>
+      <p class="muted small">Tip: use Settings → Export backup to move your stash to another computer.</p>
+      <div class="row-actions"><button class="btn" data-action="close-generic">Got it</button></div>
+    </div>`);
+  setSetting('seenGuide', true);
+}
+
 function openSettings(note = '') {
   openModal(
     `
@@ -725,6 +746,8 @@ document.addEventListener('click', async (e) => {
       return render();
     case 'close-generic':
       return closeModal();
+    case 'guide':
+      return openGuide();
     case 'settings':
       return openSettings();
     case 'clear-key':
@@ -956,7 +979,10 @@ window.addEventListener('hashchange', () => {
 });
 
 // ---------------------------------------------------------------- boot
-load().then(render).catch((err) => {
+load().then(async () => {
+  render();
+  if (!state.docs.length && !(await getSetting('seenGuide', false))) openGuide();
+}).catch((err) => {
   console.error(err);
   $('#main').innerHTML = `<div class="empty-small"><h3>Couldn't open storage</h3><p class="muted">${esc(err.message)}</p></div>`;
 });

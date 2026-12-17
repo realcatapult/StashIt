@@ -300,3 +300,5 @@ body.file-dragging .sidebar { position: sticky; z-index: 60; }
   .print-only { display: block; margin-bottom: 12px; }
   .review-item { box-shadow: none; border: none; border-bottom: 1px solid #ccc; border-radius: 0; padding: 12px 0; break-inside: avoid; }
 }
+
+.steps { padding-left: 22px; margin: 14px 0; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }

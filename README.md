@@ -9,6 +9,8 @@ A website for stashing your graded assignments so you can review them before tes
 - **Review sheet**: all summaries and your notes for a class on one printable page.
 - **My notes**: add your own notes to any file.
 
+- **Getting started guide**: new visitors see a short walkthrough on their first visit; reopen it any time from **? Getting started** in the sidebar.
+
 ## Privacy
 
 Everything is stored in your browser (IndexedDB). Nothing is uploaded to a server. Use **Settings → Export backup** to move your stash to another computer.
