@@ -187,3 +187,56 @@ export async function aiQuiz({ apiKey, model, docs, count, types, difficulty }) 
     })),
   };
 }
+
+const ONEPAGER_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['title', 'sections', 'key_terms', 'formulas', 'watch_out'],
+  properties: {
+    title: { type: 'string' },
+    sections: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['heading', 'points'],
+        properties: { heading: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } },
+      },
+    },
+    key_terms: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['term', 'definition'],
+        properties: { term: { type: 'string' }, definition: { type: 'string' } },
+      },
+    },
+    formulas: { type: 'array', items: { type: 'string' } },
+    watch_out: { type: 'array', items: { type: 'string' } },
+  },
+};
+
+export async function aiOnePager({ apiKey, model, docs, focus }) {
+  const content = [];
+  for (let i = 0; i < docs.length; i++) content.push(...(await docBlocks(docs[i], i)));
+  if (!content.length) throw new Error('None of the selected files have readable content.');
+  content.push({
+    type: 'text',
+    text:
+      `Make a one-page study sheet from the documents above${focus ? `, focused on: ${focus}` : ''}. ` +
+      'It must fit on a single printed page, so be dense and selective: about 350-550 words in total. ' +
+      'Group the material into 3-6 topic sections with short, concrete bullet points (facts, steps, relationships, examples). ' +
+      'Add the key terms with one-line definitions, any formulas or equations exactly as written (empty if none), ' +
+      'and watch_out: common mistakes or easily confused ideas (empty if none). Give it a short title.',
+  });
+  return callJSON({
+    apiKey,
+    model,
+    schema: ONEPAGER_SCHEMA,
+    system:
+      'You condense a student\u2019s own past assignments into a one-page review sheet they can study from the night ' +
+      'before a test. Only use what the documents support.',
+    content,
+  });
+}

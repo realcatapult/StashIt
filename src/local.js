@@ -148,3 +148,28 @@ export function localQuiz(docs, count = 10) {
   }
   return questions;
 }
+
+// Offline one-pager: the strongest points from each file's summary, the shared
+// key terms, and any formula-looking lines, condensed to fit one printed page.
+export function localOnePager(docs, focus = '') {
+  const sections = [];
+  const terms = new Map();
+  const formulas = [];
+  for (const d of docs) {
+    const s = d.summary || localSummary(d.text || '');
+    const points = [s.overview, ...(s.key_points || [])].filter(Boolean).slice(0, 4);
+    if (points.length) sections.push({ heading: d.name.replace(/\.[a-z0-9]+$/i, ''), points });
+    for (const t of s.key_terms || []) if (t.definition && !terms.has(t.term.toLowerCase())) terms.set(t.term.toLowerCase(), t);
+    for (const line of (d.text || '').split('\n')) {
+      const l = line.trim();
+      if (l.length > 3 && l.length < 90 && /=/.test(l) && /[a-z0-9]/i.test(l) && formulas.length < 8) formulas.push(l);
+    }
+  }
+  return {
+    title: focus ? `${focus} one-pager` : 'One-pager',
+    sections,
+    key_terms: [...terms.values()].slice(0, 14),
+    formulas,
+    watch_out: [],
+  };
+}

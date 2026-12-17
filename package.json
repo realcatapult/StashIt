@@ -20,6 +20,8 @@
   "homepage": "https://github.com/realcatapult/StashIt#readme",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
+    "gsap": "^3.15.1",
+    "lucide": "^1.93.0",
     "mammoth": "^1.13.1",
     "pdfjs-dist": "^6.5.438"
   },
