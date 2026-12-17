@@ -1,7 +1,7 @@
 // Tiny IndexedDB wrapper. Everything (files included) stays in this browser.
 const DB_NAME = 'stashit';
-const DB_VERSION = 1;
-const STORES = ['classes', 'docs', 'tests', 'settings'];
+const DB_VERSION = 2;
+const STORES = ['classes', 'docs', 'tests', 'onepagers', 'settings'];
 
 let dbPromise;
 
@@ -68,12 +68,14 @@ function blobToDataURL(blob) {
 }
 
 export async function exportAll() {
-  const [classes, docs, tests] = await Promise.all([db.all('classes'), db.all('docs'), db.all('tests')]);
+  const [classes, docs, tests, onepagers] = await Promise.all(
+    ['classes', 'docs', 'tests', 'onepagers'].map((s) => db.all(s)),
+  );
   const docsOut = [];
   for (const d of docs) {
     docsOut.push({ ...d, blob: d.blob ? await blobToDataURL(d.blob) : null });
   }
-  return new Blob([JSON.stringify({ app: 'stashit', version: 1, classes, docs: docsOut, tests })], {
+  return new Blob([JSON.stringify({ app: 'stashit', version: 1, classes, docs: docsOut, tests, onepagers })], {
     type: 'application/json',
   });
 }
@@ -87,4 +89,5 @@ export async function importAll(file) {
     await db.put('docs', { ...d, blob });
   }
   for (const t of data.tests || []) await db.put('tests', t);
+  for (const o of data.onepagers || []) await db.put('onepagers', o);
 }

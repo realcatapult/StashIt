@@ -3,10 +3,11 @@
 A website for stashing your graded assignments so you can review them before tests.
 
 - **Drag and drop** PDFs, Word docs (.docx), text files and images straight into the page.
-- **Classes**: create a class (e.g. `BIO 101`) in the sidebar, then drop files onto it. Drag a file card onto another class to move it.
+- **Classes**: create a class (e.g. `BIO 101`) in the sidebar, then drop files onto it. Drag a file onto another class to move it.
 - **Summaries**: every file gets a quick offline summary. With a Claude API key you get a full summary: an overview, key points, key terms with definitions, and topics likely to be on the test.
 - **Practice tests**: build a test from any set of files in a class. Pick the number of questions, the difficulty and the question types (multiple choice, true/false, short answer). Scores are saved so you can see your progress.
 - **Review sheet**: all summaries and your notes for a class on one printable page.
+- **One-pagers**: pick files and an optional focus, and get a condensed study sheet that prints on one page: sections of key points, formulas, terms and common mistakes. Claude writes it, or StashIt builds a simpler one offline.
 - **My notes**: add your own notes to any file.
 
 ## Privacy
@@ -38,6 +39,7 @@ npm run build
 ## How it's built
 
 - Vanilla JavaScript + [Vite](https://vite.dev); no framework.
+- Styled like an annotated textbook: Literata for reading, Schibsted Grotesk for the interface, highlighter marks on key terms and red-pen grading. [GSAP](https://gsap.com) handles motion and respects reduced-motion settings.
 - [`pdfjs-dist`](https://github.com/mozilla/pdf.js) extracts text from PDFs and [`mammoth`](https://github.com/mwilliamson/mammoth.js) from .docx files.
 - [`@anthropic-ai/sdk`](https://github.com/anthropics/anthropic-sdk-typescript) calls Claude with structured JSON output for summaries and tests. Scanned PDFs with no text layer are sent as PDFs so Claude can read the pages.
 
@@ -46,5 +48,7 @@ npm run build
 | `src/main.js` | UI, routing, drag and drop, test taking |
 | `src/db.js` | IndexedDB storage and backup |
 | `src/extract.js` | Text extraction from files |
-| `src/local.js` | Offline summarizer and quiz generator |
-| `src/ai.js` | Claude summaries and practice tests |
+| `src/local.js` | Offline summaries, quizzes and one-pagers |
+| `src/ai.js` | Claude summaries, practice tests and one-pagers |
+| `src/motion.js` | GSAP animations (file reflow, red-pen marking, highlighter) |
+| `src/icons.js` | Lucide icons as inline SVG |
