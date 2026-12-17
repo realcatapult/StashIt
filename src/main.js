@@ -281,6 +281,7 @@ function renderSidebar() {
       <input id="new-class-name" name="name" placeholder="New class" maxlength="60" autocomplete="off" />
     </form>
     <div class="desk-foot">
+      <button class="desk-btn" data-action="guide">${icon('book', 16)} Getting started</button>
       <button class="desk-btn" data-action="settings">${icon('settings', 16)} Settings and backup</button>
       <p class="ai-state">${hasAI() ? 'Claude writes your summaries and tests.' : 'Offline mode. Add a Claude key in Settings for full summaries.'}</p>
     </div>`;
@@ -333,7 +334,8 @@ function renderFiles(r, docs) {
         <span class="drop-zone-title">Drop your graded assignments here</span>
         <span class="drop-zone-body">PDFs, Word documents, text files and photos of your work. Everything stays in this browser.</span>
         <span class="btn primary">Choose files</span>
-      </label>`;
+      </label>
+      <p class="guide-prompt hint">New here? <button class="text-link" data-action="guide">See how StashIt works</button></p>`;
   }
   const q = state.search.toLowerCase();
   const shown = docs.filter((d) => !q || d.name.toLowerCase().includes(q) || (d.text || '').toLowerCase().includes(q));
@@ -682,6 +684,26 @@ const closeDialog = () => ($('#modal-root').innerHTML = '');
 const dialogHead = (title) =>
   `<header class="dialog-head"><h2 id="dialog-title">${title}</h2><button class="icon-btn" data-action="close-dialog" aria-label="Close">${icon('close', 18)}</button></header>`;
 
+function openGuide() {
+  openDialog(`
+    ${dialogHead('Getting started')}
+    <div class="dialog-body">
+      <p class="hint">Keep your graded work in one place, then study from it before the next test.</p>
+      <ol class="steps">
+        <li><strong>Make a class.</strong> Type a name like BIO 101 next to the plus sign under Classes.</li>
+        <li><strong>Add your files.</strong> Drop PDFs, Word documents, text files or photos onto a class. Drag a file onto another class to move it.</li>
+        <li><strong>Read the summary.</strong> Open a file for its main ideas and key terms, and add notes of your own.</li>
+        <li><strong>Study from it.</strong> Inside a class, the review sheet collects every summary and note, and a one-pager condenses the files you pick.</li>
+        <li><strong>Test yourself.</strong> Make a practice test from your files. Your scores are saved so you can see your progress.</li>
+      </ol>
+      <p class="hint">StashIt works without an account. Add a Claude key in Settings for fuller summaries and tests. Your stash lives only in this browser, so export a backup from Settings now and then.</p>
+      <div class="head-actions guide-actions"><button class="btn primary" data-action="close-dialog">Got it</button></div>
+    </div>`);
+  // Opening a dialog focuses its button, which scrolls small screens to the end.
+  $('#modal-root .dialog').scrollTop = 0;
+  setSetting('seenGuide', true);
+}
+
 function openSettings(note = '') {
   openDialog(`
     ${dialogHead('Settings')}
@@ -885,6 +907,8 @@ document.addEventListener('click', async (e) => {
   switch (action) {
     case 'close-dialog':
       return closeDialog();
+    case 'guide':
+      return openGuide();
     case 'settings':
       return openSettings();
     case 'clear-key':
@@ -1125,9 +1149,10 @@ window.addEventListener('hashchange', () => {
 
 // ---------------------------------------------------------------- boot
 load()
-  .then(() => {
+  .then(async () => {
     render();
     backfillThumbs();
+    if (!state.docs.length && !state.classes.length && !(await getSetting('seenGuide', false))) openGuide();
   })
   .catch((err) => {
     console.error(err);

@@ -351,6 +351,12 @@ mark.hl {
 .dialog-head h2 { font-family: var(--read); font-weight: 600; font-size: 24px; letter-spacing: -0.015em; }
 .dialog-body { padding: 12px 26px 26px; }
 .dialog-body .sub:first-child { margin-top: 8px; }
+.steps { margin: 18px 0; padding-left: 1.5em; line-height: 1.55; }
+.steps li { margin-bottom: 12px; padding-left: 6px; }
+.steps li::marker { font-family: var(--read); font-weight: 600; color: var(--red); }
+.guide-actions { margin-top: 20px; }
+.guide-prompt { text-align: center; margin-top: 18px; }
+.text-link { background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .callout { background: #fff6c7; padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; }
 .form { display: flex; flex-direction: column; gap: 18px; }
 .form > label, .form-row label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 14.5px; }

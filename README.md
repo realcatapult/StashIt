@@ -9,6 +9,7 @@ A website for stashing your graded assignments so you can review them before tes
 - **Review sheet**: all summaries and your notes for a class on one printable page.
 - **One-pagers**: pick files and an optional focus, and get a condensed study sheet that prints on one page: sections of key points, formulas, terms and common mistakes. Claude writes it, or StashIt builds a simpler one offline.
 - **My notes**: add your own notes to any file.
+- **Getting started guide**: new visitors see a short walkthrough on their first visit; reopen it any time from **Getting started** in the sidebar.
 
 ## Privacy
 
